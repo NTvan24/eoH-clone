@@ -1,0 +1,47 @@
+[
+     {
+          "algorithm": "This new algorithm utilizes a shift-based adjustment strategy where the distances of edges frequently used in the local optimal tour are moved towards a center point, while edges that are rarely used are spread out more, promoting greater exploration of the distance landscape.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = edge_distance.copy()\n    \n    # Define shift and spread factors\n    shift_factor = 0.15  # Shift factor for frequent edges\n    spread_factor = 0.25  # Spread factor for rare edges\n    central_value = np.mean(edge_distance)  # Center value for adjustment\n    \n    # Shift distances of frequently used edges in the local optimal tour\n    for i in range(len(local_opt_tour) - 1):\n        u = local_opt_tour[i]\n        v = local_opt_tour[i + 1]\n        updated_edge_distance[u, v] = (1 - shift_factor) * updated_edge_distance[u, v] + shift_factor * central_value\n        updated_edge_distance[v, u] = (1 - shift_factor) * updated_edge_distance[v, u] + shift_factor * central_value\n    \n    # Spread distances for all unused edges based on usage frequency\n    for i in range(edge_n_used.shape[0]):\n        for j in range(edge_n_used.shape[1]):\n            if edge_n_used[i, j] == 0:  # Only consider unused edges\n                updated_edge_distance[i, j] = (1 + spread_factor) * updated_edge_distance[i, j] \n                updated_edge_distance[j, i] = (1 + spread_factor) * updated_edge_distance[j, i]\n    \n    return updated_edge_distance",
+          "objective": [
+               -0.42696,
+               0.32774
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "Adjust the edge distances based on a combination of overused and underused edges, introducing higher variability and random perturbation.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    # {Adjust the edge distances based on a combination of overused and underused edges, introducing higher variability and random perturbation.}\n    updated_edge_distance = edge_distance.copy()\n    \n    # Define adjustment factors\n    increment_factor = 0.3  # Increased factor for overused edges\n    decrement_factor = 0.2  # Increased factor for unused edges\n    noise_factor = 0.2  # Larger random adjustment factor for exploration\n    threshold_used = 0.6  # Higher threshold for determining overuse\n\n    # Increase distances for edges that are overused\n    for i in range(edge_n_used.shape[0]):\n        for j in range(edge_n_used.shape[1]):\n            if edge_n_used[i, j] > threshold_used:\n                updated_edge_distance[i, j] *= (1 + increment_factor)\n                updated_edge_distance[j, i] *= (1 + increment_factor)\n            elif edge_n_used[i, j] < 1:\n                updated_edge_distance[i, j] *= (1 - decrement_factor)\n                updated_edge_distance[j, i] *= (1 - decrement_factor)\n\n    # Apply a larger random adjustment to all edges for exploration\n    noise = np.random.uniform(-noise_factor, noise_factor, edge_distance.shape)\n    updated_edge_distance += noise\n\n    return updated_edge_distance",
+          "objective": [
+               -0.42696,
+               0.34996
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "```",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = edge_distance.copy()\n    \n    # Define adjustment factors\n    adjustment_factor = 0.15  # Small adjustment for variability\n    threshold_used = 0.5  # Threshold for used edges\n    increment_factor = 0.4  # Factor to increase distances of overused edges\n    decrement_factor = 0.1  # Factor for unused edges\n\n    # Increase distances for edges that are overused determined by threshold\n    for i in range(edge_n_used.shape[0]):\n        for j in range(edge_n_used.shape[1]):\n            if edge_n_used[i, j] > threshold_used:\n                updated_edge_distance[i, j] *= (1 + increment_factor)\n                updated_edge_distance[j, i] *= (1 + increment_factor)\n            elif edge_n_used[i, j] < 1:\n                updated_edge_distance[i, j] *= (1 - decrement_factor)\n                updated_edge_distance[j, i] *= (1 - decrement_factor)\n\n    # Apply a small random adjustment to all edges for exploration\n    noise = np.random.uniform(-adjustment_factor, adjustment_factor, edge_distance.shape)\n    updated_edge_distance += noise\n\n    return updated_edge_distance",
+          "objective": [
+               -0.42696,
+               0.37109
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm employs a different strategy that uniformly increases the distances of heavily used edges while reducing the distances of underused edges, promoting exploration and encouraging the discovery of shorter paths.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = edge_distance.copy()\n    \n    # Define adjustment factors\n    increase_factor_used = 0.3  # Factor to increase distances of used edges\n    decrease_factor_unused = 0.5  # Factor to decrease distances of underused edges\n    adjustment_factor = 0.1  # Small adjustment for all edges\n\n    # Increase distances for edges used in local optimal tour\n    for i in range(len(local_opt_tour) - 1):\n        u = local_opt_tour[i]\n        v = local_opt_tour[i + 1]\n        updated_edge_distance[u, v] *= (1 + increase_factor_used)\n        updated_edge_distance[v, u] *= (1 + increase_factor_used)\n\n    # Decrease distances for underused edges\n    for i in range(edge_n_used.shape[0]):\n        for j in range(edge_n_used.shape[1]):\n            if edge_n_used[i, j] < 1:\n                updated_edge_distance[i, j] *= (1 - decrease_factor_unused)\n                updated_edge_distance[j, i] *= (1 - decrease_factor_unused)\n\n    # Apply a small adjustment to all edges to maintain variability\n    updated_edge_distance += np.random.uniform(-adjustment_factor, adjustment_factor, edge_distance.shape)\n\n    return updated_edge_distance",
+          "objective": [
+               -0.42696,
+               0.3933
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm employs an adaptive scheme that adjusts the distances of edges by applying random noise to both heavily used and underused edges, thus introducing variability that encourages exploration of diverse paths.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = edge_distance.copy()\n    \n    # Define adjustment factors\n    noise_strength_used = 0.2  # Noise strength for used edges\n    noise_strength_unused = 0.5  # Noise strength for underused edges\n    noise_strength_random = 0.1  # General noise for random adjustment\n\n    # Add noise to distances of edges used in local optimal tour\n    for i in range(len(local_opt_tour) - 1):\n        u = local_opt_tour[i]\n        v = local_opt_tour[i + 1]\n        noise = np.random.uniform(-noise_strength_used, noise_strength_used)\n        updated_edge_distance[u, v] += noise\n        updated_edge_distance[v, u] += noise\n\n    # Adjust distances for underused edges with positive noise\n    for i in range(edge_n_used.shape[0]):\n        for j in range(edge_n_used.shape[1]):\n            if edge_n_used[i, j] < 1:\n                noise = np.random.uniform(0, noise_strength_unused)\n                updated_edge_distance[i, j] += noise\n                updated_edge_distance[j, i] += noise\n\n    # Add random noise to edges\n    random_edges = np.random.choice(edge_distance.size, size=5, replace=False)\n    for idx in random_edges:\n        i, j = np.unravel_index(idx, edge_distance.shape)\n        noise = np.random.uniform(-noise_strength_random, noise_strength_random)\n        updated_edge_distance[i, j] += noise\n        updated_edge_distance[j, i] += noise\n\n    return updated_edge_distance",
+          "objective": [
+               -0.42696,
+               0.41562
+          ],
+          "other_inf": null
+     }
+]

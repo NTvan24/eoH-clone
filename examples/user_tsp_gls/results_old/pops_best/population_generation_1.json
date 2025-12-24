@@ -1,0 +1,6 @@
+{
+     "algorithm": "The new algorithm will update the edge distance matrix by applying a linear scaling factor based on the inverse of edge usage frequency and adding a steady increment to edges that have not been used in the local optimal tour, promoting exploration of less-traveled routes.",
+     "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = edge_distance.copy()\n    num_edges = len(local_opt_tour) - 1\n    num_cities = len(edge_distance)\n    \n    # Scale the distances based on edge usage\n    for i in range(num_edges):\n        start = local_opt_tour[i]\n        end = local_opt_tour[i + 1]\n        if edge_n_used[start, end] > 0:\n            updated_edge_distance[start, end] *= (1 / (1 + edge_n_used[start, end]))  # Inverse usage factor\n            updated_edge_distance[end, start] *= (1 / (1 + edge_n_used[start, end]))\n    \n    # Add a constant increment for unused edges\n    for i in range(num_cities):\n        for j in range(i + 1, num_cities):\n            if edge_n_used[i, j] == 0:\n                updated_edge_distance[i, j] += 1.0  # Steady increment for unused edges\n                updated_edge_distance[j, i] += 1.0\n\n    return updated_edge_distance",
+     "objective": 0.22372,
+     "other_inf": null
+}

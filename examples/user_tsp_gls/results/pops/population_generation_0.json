@@ -1,0 +1,35 @@
+[
+     {
+          "algorithm": "The algorithm adjusts the edge distance matrix by increasing the distance of edges used in the local optimal tour based on their usage frequency while reducing the distance of edges not utilized to promote exploration of new routes.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    # Define parameters for updating distances\n    usage_penalty_factor = 2  # Factor to increase distance of used edges\n    non_usage_bonus_factor = 0.5  # Factor to decrease distance of unused edges\n    \n    # Create a copy of the edge distance matrix to update\n    updated_edge_distance = np.copy(edge_distance)\n\n    # Loop through the local optimal tour to update edge distances\n    for i in range(len(local_opt_tour) - 1):\n        u = local_opt_tour[i]\n        v = local_opt_tour[i + 1]\n        \n        # Update the distance of the used edge\n        updated_edge_distance[u, v] *= usage_penalty_factor\n        updated_edge_distance[v, u] *= usage_penalty_factor  # Assuming undirected graph\n\n    # Loop through all edges to apply non-usage bonuses\n    for i in range(edge_distance.shape[0]):\n        for j in range(edge_distance.shape[1]):\n            if edge_n_used[i, j] == 0:  # If edge (i, j) was not used in the local optimal tour\n                updated_edge_distance[i, j] *= non_usage_bonus_factor\n                \n    return updated_edge_distance",
+          "objective": [
+               6.9816,
+               3.9573,
+               2.80787,
+               2.99761
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm updates the edge distance matrix by increasing the distance of edges used in the local optimal tour and decreasing the distance of edges that were not used, weighted by the number of times each edge has been used, in order to encourage exploration of alternative routes.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    for i in range(len(local_opt_tour) - 1):\n        edge_start = local_opt_tour[i]\n        edge_end = local_opt_tour[i + 1]\n        updated_edge_distance[edge_start][edge_end] += 1 * edge_n_used[edge_start][edge_end]\n        updated_edge_distance[edge_end][edge_start] += 1 * edge_n_used[edge_end][edge_start]\n    \n    for i in range(N):\n        for j in range(N):\n            if edge_n_used[i][j] > 0 and updated_edge_distance[i][j] > 1:\n                updated_edge_distance[i][j] -= edge_n_used[i][j] // 2\n    \n    return updated_edge_distance",
+          "objective": [
+               6.9816,
+               3.9573,
+               2.80787,
+               4.57265
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The algorithm updates the edge distance matrix by increasing the weights of the edges used frequently in the local optimal tour, and slightly decreasing the weights of underused edges to encourage exploration of new routes.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = np.copy(edge_distance)\n    num_edges = edge_n_used.shape[0]\n    \n    for i in range(len(local_opt_tour) - 1):\n        u = local_opt_tour[i]\n        v = local_opt_tour[i+1]\n        edge_index = np.where((edge_distance[:, 0] == u) & (edge_distance[:, 1] == v) |\n                               (edge_distance[:, 0] == v) & (edge_distance[:, 1] == u))[0]\n        \n        if edge_index.size > 0:\n            updated_edge_distance[edge_index[0], 2] += edge_n_used[edge_index[0]] * 0.1  # Increase weight of used edges\n    \n    for j in range(num_edges):\n        if edge_n_used[j] < 2:  # Adjust lightly used edges\n            updated_edge_distance[j, 2] -= edge_n_used[j] * 0.05\n    \n    return updated_edge_distance",
+          "objective": [
+               10000000000.0,
+               10000000000.0,
+               10000000000.0,
+               10000000000.0
+          ],
+          "other_inf": null
+     }
+]

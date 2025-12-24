@@ -1,0 +1,26 @@
+[
+     {
+          "algorithm": "\nMy algorithm selects the next node by choosing the unvisited node that is closest to the current node based on the distance matrix.\n",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    min_distance = np.inf\n    next_node = None\n    for node in unvisited_nodes:\n        if distance_matrix[current_node][node] < min_distance:\n            min_distance = distance_matrix[current_node][node]\n            next_node = node\n    return next_node",
+          "objective": 2.8631,
+          "other_inf": null
+     },
+     {
+          "algorithm": "My new algorithm selects the next node by considering the ratio of the distance between the current node and the unvisited node to the distance between the unvisited node and the destination node, and choosing the node that minimizes this ratio in each step.",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    min_ratio = np.inf\n    next_node = None\n    \n    for node in unvisited_nodes:\n        distance_ratio = distance_matrix[current_node][node] / distance_matrix[node][destination_node]\n        if distance_ratio < min_ratio:\n            min_ratio = distance_ratio\n            next_node = node\n            \n    return next_node",
+          "objective": 2.89642,
+          "other_inf": null
+     },
+     {
+          "algorithm": "\nThe new algorithm selects the next node based on the lowest ratio between the distance to the destination node and the sum of distances to unvisited nodes, with a preference for the node with the shortest distance to the current node in case of a tie.\n",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    min_ratio = np.inf\n    next_node = None\n    \n    for node in unvisited_nodes:\n        if node == current_node:\n            continue\n        \n        sum_distance = np.sum(distance_matrix[node, unvisited_nodes])\n        ratio = distance_matrix[current_node][node] / (distance_matrix[destination_node][node] + sum_distance)\n\n        if ratio < min_ratio:\n            min_ratio = ratio\n            next_node = node\n        elif ratio == min_ratio:\n            if distance_matrix[current_node][node] < distance_matrix[current_node][next_node]:\n                next_node = node\n    \n    return next_node",
+          "objective": 2.9517,
+          "other_inf": null
+     },
+     {
+          "algorithm": "\nThe new algorithm selects the next node based on the highest ratio between the sum of distances to unvisited nodes and the distance to the current node, with a preference for the node with the shortest distance to the current node in case of a tie.\n",
+          "code": "import numpy as np\n\ndef select_next_node(current_node, destination_node, unvisited_nodes, distance_matrix):\n    max_ratio = -np.inf\n    next_node = None\n    \n    for node in unvisited_nodes:\n        if node == current_node:\n            continue\n        \n        sum_distance = np.sum(distance_matrix[node, unvisited_nodes])\n        ratio = sum_distance / distance_matrix[current_node][node]\n\n        if ratio > max_ratio:\n            max_ratio = ratio\n            next_node = node\n        elif ratio == max_ratio:\n            if distance_matrix[current_node][node] < distance_matrix[current_node][next_node]:\n                next_node = node\n    \n    return next_node",
+          "objective": 3.01329,
+          "other_inf": null
+     }
+]

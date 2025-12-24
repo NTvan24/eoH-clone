@@ -1,0 +1,57 @@
+[
+     {
+          "algorithm": "The new algorithm dynamically adjusts the edge distances by increasing the distances of all edges that are part of the local optimal tour as well as a set of randomly selected unused edges, while simultaneously decreasing the distances of a diverse set of edges that are neither frequently used nor part of the local optimal tour.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Identify all edges in the local optimal tour and increase their distances\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    for u, v in used_edges:\n        updated_edge_distance[u, v] *= 1.5\n        updated_edge_distance[v, u] *= 1.5\n    \n    # Randomly select unused edges to also increase their distances\n    unused_edges = [(i, j) for i in range(N) for j in range(N) if edge_n_used[i, j] == 0 and i != j]\n    np.random.shuffle(unused_edges)\n    num_increased = max(1, len(unused_edges) // 5)  # Increase distances of 20% unused edges\n    for i in range(num_increased):\n        u, v = unused_edges[i]\n        updated_edge_distance[u, v] *= 1.5\n        updated_edge_distance[v, u] *= 1.5\n    \n    # Identify a diverse set of edges to decrease their distances\n    all_edges = [(i, j) for i in range(N) for j in range(N) if i != j]\n    np.random.shuffle(all_edges)\n    num_decreased = max(1, len(all_edges) // 5)  # Decrease distances of 20% of all edges\n    for i in range(num_decreased):\n        u, v = all_edges[i]\n        if edge_n_used[u, v] < 2 and (u, v) not in used_edges:\n            updated_edge_distance[u, v] *= 0.75\n            updated_edge_distance[v, u] *= 0.75\n    \n    return updated_edge_distance",
+          "objective": [
+               -0.0,
+               0.0,
+               -0.0,
+               0.17236
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm systematically increases the distances of edges in the local optimal tour based on their usage frequency, while simultaneously decreasing the distances of the most frequently used edges across the entire matrix to encourage exploration of alternative routes.}\n\n```python\nimport numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Calculate the average usage of edges in the local optimal tour\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    usage_counts = {",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Calculate the average usage of edges in the local optimal tour\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    usage_counts = {}\n    for u, v in used_edges:\n        usage_counts[(u, v)] = edge_n_used[u, v] + 1\n        usage_counts[(v, u)] = edge_n_used[v, u] + 1\n    \n    # Penalize edges in the local optimal tour based on their usage\n    for (u, v), count in usage_counts.items():\n        updated_edge_distance[u, v] *= 1 + (count / np.max(edge_n_used))  # Increase penalty\n        updated_edge_distance[v, u] *= 1 + (count / np.max(edge_n_used))\n    \n    # Identify the edges with the highest usage across the matrix\n    highly_used_edges = np.argwhere(edge_n_used == np.max(edge_n_used))\n    \n    # Decrease distances of highly used edges\n    for u, v in highly_used_edges:\n        updated_edge_distance[u, v] *= 0.5  # Reward for being used frequently\n        updated_edge_distance[v, u] *= 0.5\n    \n    return updated_edge_distance",
+          "objective": [
+               0.09951,
+               0.07371,
+               -0.0,
+               0.0
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm randomly selects edges from the local optimal tour and unused edges, adjusting their distances in a more nuanced manner based on their absolute distances and the number of times they have been used to promote greater exploration.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Select a random number of edges to modify\n    num_changes = np.random.randint(1, max(1, N // 4))  # At least one edge but no more than a quarter of the edges\n    \n    # Randomly choose edges from the local optimal tour to penalize\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    np.random.shuffle(used_edges)\n    for i in range(min(num_changes, len(used_edges))):\n        u, v = used_edges[i]\n        penalty_factor = np.mean(edge_distance) / edge_distance[u, v]  # Amplify based on current distance\n        updated_edge_distance[u, v] *= penalty_factor\n        updated_edge_distance[v, u] *= penalty_factor\n    \n    # Randomly choose unused edges to reward\n    unused_edges = [(i, j) for i in range(N) for j in range(N) if edge_n_used[i, j] == 0 and i != j]\n    np.random.shuffle(unused_edges)\n    for i in range(min(num_changes, len(unused_edges))):\n        u, v = unused_edges[i]\n        reward_factor = 0.5 + (np.mean(edge_distance) - edge_distance[u, v]) / np.mean(edge_distance)  # Reward based on distance\n        updated_edge_distance[u, v] *= reward_factor\n        updated_edge_distance[v, u] *= reward_factor\n    \n    return updated_edge_distance",
+          "objective": [
+               0.09951,
+               0.07371,
+               -0.0,
+               0.14324
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm randomly selects a subset of edges used in the local optimal tour to increase their distances while decreasing the distances of a different random subset of unused edges, allowing for balanced exploration of alternative routes.",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Randomly select a subset of edges used in the local optimal tour to penalize\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    np.random.shuffle(used_edges)\n    num_penalized = max(1, len(used_edges) // 3)  # Penalize one third of the used edges\n    for i in range(num_penalized):\n        u, v = used_edges[i]\n        updated_edge_distance[u, v] *= 1.5\n        updated_edge_distance[v, u] *= 1.5\n    \n    # Randomly select a subset of unused edges to reward\n    unused_edges = [(i, j) for i in range(N) for j in range(N) if edge_n_used[i, j] == 0 and i != j]\n    np.random.shuffle(unused_edges)\n    num_rewarded = max(1, len(unused_edges) // 3)  # Reward one third of the unused edges\n    for i in range(num_rewarded):\n        u, v = unused_edges[i]\n        updated_edge_distance[u, v] *= 0.75\n        updated_edge_distance[v, u] *= 0.75\n    \n    return updated_edge_distance",
+          "objective": [
+               -0.0,
+               0.26053,
+               0.07545,
+               -0.0
+          ],
+          "other_inf": null
+     },
+     {
+          "algorithm": "The new algorithm introduces a mechanism to randomly perturb certain distances based on a probability threshold that favors less frequently used edges while retaining weights of the edges in the current local optimal tour to provide a balance between exploration and exploitation.}\n\n```python\nimport numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Calculate the average usage of edges in the local optimal tour\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    usage_counts = {",
+          "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    N = len(edge_distance)\n    updated_edge_distance = np.copy(edge_distance)\n    \n    # Calculate the average usage of edges in the local optimal tour\n    used_edges = list(zip(local_opt_tour[:-1], local_opt_tour[1:]))\n    usage_counts = {}\n    for u, v in used_edges:\n        usage_counts[(u, v)] = edge_n_used[u, v] + 1\n        usage_counts[(v, u)] = edge_n_used[v, u] + 1\n    \n    # Increase distances of edges in the local optimal tour\n    for (u, v), count in usage_counts.items():\n        updated_edge_distance[u, v] *= 1.2  # Increase distance moderately\n        updated_edge_distance[v, u] *= 1.2\n\n    # Randomly enhance distances of less frequently used edges\n    threshold = np.mean(edge_n_used)\n    for i in range(N):\n        for j in range(i+1, N):\n            if edge_n_used[i, j] < threshold:\n                if np.random.rand() < 0.5:  # 50% chance to increase\n                    updated_edge_distance[i, j] *= 1.3\n                    updated_edge_distance[j, i] *= 1.3\n\n    return updated_edge_distance",
+          "objective": [
+               -0.0,
+               0.53673,
+               -0.0,
+               0.17236
+          ],
+          "other_inf": null
+     }
+]

@@ -1,0 +1,9 @@
+{
+     "algorithm": "This new algorithm utilizes a shift-based adjustment strategy where the distances of edges frequently used in the local optimal tour are moved towards a center point, while edges that are rarely used are spread out more, promoting greater exploration of the distance landscape.",
+     "code": "import numpy as np\n\ndef update_edge_distance(edge_distance, local_opt_tour, edge_n_used):\n    updated_edge_distance = edge_distance.copy()\n    \n    # Define shift and spread factors\n    shift_factor = 0.15  # Shift factor for frequent edges\n    spread_factor = 0.25  # Spread factor for rare edges\n    central_value = np.mean(edge_distance)  # Center value for adjustment\n    \n    # Shift distances of frequently used edges in the local optimal tour\n    for i in range(len(local_opt_tour) - 1):\n        u = local_opt_tour[i]\n        v = local_opt_tour[i + 1]\n        updated_edge_distance[u, v] = (1 - shift_factor) * updated_edge_distance[u, v] + shift_factor * central_value\n        updated_edge_distance[v, u] = (1 - shift_factor) * updated_edge_distance[v, u] + shift_factor * central_value\n    \n    # Spread distances for all unused edges based on usage frequency\n    for i in range(edge_n_used.shape[0]):\n        for j in range(edge_n_used.shape[1]):\n            if edge_n_used[i, j] == 0:  # Only consider unused edges\n                updated_edge_distance[i, j] = (1 + spread_factor) * updated_edge_distance[i, j] \n                updated_edge_distance[j, i] = (1 + spread_factor) * updated_edge_distance[j, i]\n    \n    return updated_edge_distance",
+     "objective": [
+          -0.42696,
+          0.32774
+     ],
+     "other_inf": null
+}
